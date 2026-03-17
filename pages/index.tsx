@@ -2,23 +2,22 @@ import { FC } from "react"
 import { GetStaticProps } from "next"
 import Layout from "../components/Layout"
 import Post, { PostProps } from "../components/Post"
+import { prisma } from "../lib/prisma";
 
 export const getStaticProps: GetStaticProps = async () => {
-  const feed = [
-    {
-      id: "1",
-      title: "Prisma is the perfect ORM for Next.js",
-      content: "[Prisma](https://github.com/prisma/prisma) and Next.js go _great_ together!",
-      published: false,
-      author: {
-        name: "Nikolas Burk",
-        email: "burk@prisma.io",
-      },
+  const feed = await prisma.post.findMany({
+    where: { published: true },
+    include: { author: true },
+  });
+
+  const users = await prisma.user.findMany({
+    where: {
+      email: { endsWith: "prisma.io" }
     },
-  ]
-  return { 
-    props: { feed }, 
-    revalidate: 10 
+  });
+
+  return {
+    props: { feed, users },
   }
 }
 
